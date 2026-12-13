@@ -44,6 +44,7 @@ lab3/
 ├── Vagrantfile
 ├── scripts/
 │   └── build-rootfs.sh
+├── screenshots/
 ├── .gitignore
 └── README.md
 ```
@@ -58,7 +59,23 @@ lab3/
 
 Из официального репозитория Astra Linux был загружен образ `alse-1.8.7-base-virtualbox-mg16.7.0-amd64.ova`. Целостность файла проверена с помощью SHA-256.
 
+![Загрузка официального OVA-образа Astra Linux 1.8.7](screenshots/01-download.webp)
+
+*Рисунок 1 — Загрузка официального OVA-образа Astra Linux 1.8.7.*
+
+![Успешная проверка контрольной суммы SHA-256](screenshots/02-sha256.webp)
+
+*Рисунок 2 — Успешная проверка контрольной суммы SHA-256.*
+
 После распаковки OVA диск VMDK был преобразован в формат QCOW2 с помощью qemu-img.
+
+![Распаковка OVA и получение VMDK](screenshots/03-ova-extracted.webp)
+
+*Рисунок 3 — Распаковка OVA и получение VMDK.*
+
+![Проверка QCOW2: виртуальный размер 29,3 ГиБ, ошибок не обнаружено](screenshots/04-qcow2-check.webp)
+
+*Рисунок 4 — Проверка QCOW2: виртуальный размер 29,3 ГиБ, ошибок не обнаружено.*
 
 ### 3. Сборка виртуальной машины через Packer
 
@@ -79,6 +96,14 @@ packer init .
 packer validate .
 packer build .
 ```
+
+![Установка плагинов Packer и успешная валидация HCL](screenshots/05-packer-validate.webp)
+
+*Рисунок 5 — Установка плагинов Packer и успешная валидация HCL.*
+
+![Успешное завершение сборки Packer и формирование Vagrant Box](screenshots/09-packer-build.webp)
+
+*Рисунок 6 — Успешное завершение сборки Packer и формирование Vagrant Box.*
 
 ### 4. Запуск виртуальной машины через Vagrant
 
@@ -106,6 +131,10 @@ sudo install -o libvirt-qemu -g kvm -m 600 \
 vagrant up --provider=libvirt
 ```
 
+![Успешный запуск Vagrant, подключение по SSH и монтирование EFI](screenshots/10-vagrant-up.webp)
+
+*Рисунок 7 — Успешный запуск Vagrant, подключение по SSH и монтирование EFI.*
+
 ### 5. Создание файловой системы
 
 Скрипт `scripts/build-rootfs.sh` формирует chroot-окружение при помощи debootstrap.
@@ -113,6 +142,10 @@ vagrant up --provider=libvirt
 Используется официальный репозиторий Astra Linux 1.8.7. Дополнительно устанавливаются пакеты nano, locales и ncurses-term.
 
 Полученная файловая система архивируется в `astra-rootfs.tar.gz`.
+
+![Проверка доступности пакетов debootstrap и docker.io в официальном репозитории Astra Linux](screenshots/11-apt-update.webp)
+
+*Рисунок 8 — Проверка доступности пакетов debootstrap и docker.io в официальном репозитории Astra Linux.*
 
 ### 6. Импорт Docker-образа
 
@@ -145,6 +178,10 @@ sudo docker run --rm astra-linux:1.8.7 cat /etc/os-release
 sudo docker run --rm -it astra-linux:1.8.7
 ```
 
+![Перенос rootfs, импорт образа, проверка Astra Linux и запуск интерактивного Bash](screenshots/12-docker-result.webp)
+
+*Рисунок 9 — Перенос rootfs, импорт образа, проверка Astra Linux и запуск интерактивного Bash.*
+
 Полученные результаты:
 
 | Параметр | Значение |
@@ -160,6 +197,18 @@ sudo docker run --rm -it astra-linux:1.8.7
 В процессе выполнения работы возникли проблемы с загрузкой виртуальной машины из-за несовпадения режима загрузки BIOS/UEFI и типа дискового контроллера.
 
 Проблемы были решены переходом на UEFI, использование Q35 и подключение диска через эмулируемый SATA-контроллер.
+
+![Проверка исходной конфигурации EFI и SATA в OVF](screenshots/06-ovf-firmware.webp)
+
+*Рисунок 10 — Проверка исходной конфигурации EFI и SATA в OVF.*
+
+![Диагностика ошибки неподдерживаемого интерфейса SATA в QEMU](screenshots/07-qemu-sata-error.webp)
+
+*Рисунок 11 — Диагностика ошибки неподдерживаемого интерфейса SATA в QEMU.*
+
+![Ошибка монтирования раздела EFI при несовпадении имени дискового устройства](screenshots/08-efi-mount-error.png)
+
+*Рисунок 12 — Ошибка монтирования раздела EFI при несовпадении имени дискового устройства.*
 
 Также были устранены сетевые проблемы при загрузке пакетов, связанные с VPN.
 
