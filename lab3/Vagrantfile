@@ -1,0 +1,39 @@
+Vagrant.configure("2") do |config|
+  config.vm.box = "astra-1.8.7"
+  config.vm.box_check_update = false
+  config.vm.hostname = "astra-lab3"
+
+  config.ssh.username = "astra"
+  config.ssh.private_key_path = File.expand_path("~/.ssh/astra-lab3")
+  config.ssh.insert_key = false
+
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  config.vm.provider :libvirt do |libvirt|
+    libvirt.memory = 4096
+    libvirt.cpus = 2
+
+    libvirt.machine_type = "q35"
+    libvirt.disk_bus = "sata"
+    libvirt.disk_device = "sda"
+
+    libvirt.loader = "/usr/share/OVMF/OVMF_CODE_4M.fd"
+    libvirt.nvram = "/var/lib/libvirt/qemu/nvram/lab3-astra_VARS.fd"
+  end
+
+  config.vm.provision "shell", inline: <<-SHELL
+    set -e
+    cat /etc/os-release
+    lsblk
+    findmnt /boot/efi
+  SHELL
+  config.vm.provision "shell", inline: <<-SHELL
+    set -e
+    apt-get update
+    apt-get install -y debootstrap docker.io
+  SHELL
+
+  config.vm.provision "shell",
+    path: "scripts/build-rootfs.sh",
+    privileged: false
+end
