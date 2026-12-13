@@ -1,0 +1,33 @@
+name: Lab 4 — CI/CD
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'lab4/**'
+      - '.github/workflows/lab4.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: lab4
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: lab4/go.mod
+          cache: false
+      - run: go test -v ./...
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: lab4/go.mod
+          cache: false
+      - run: mkdir -p bin && go build -o bin/stats .
