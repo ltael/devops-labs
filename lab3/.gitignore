@@ -1,0 +1,14 @@
+
+# Generated artifacts
+artifacts/
+output-*/
+packer_cache/
+.vagrant/
+*.qcow2
+*.vmdk
+*.ova
+*.box
+*.tar
+*.tar.gz
+*.pem
+*.pkrvars.hcl
