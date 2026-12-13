@@ -21,8 +21,21 @@ jobs:
           go-version-file: lab4/go.mod
           cache: false
       - run: go test -v ./...
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: lab4/go.mod
+          cache: false
+      - name: Check Go formatting
+        run: |
+          files="$(gofmt -l .)"
+          printf '%s\n' "$files"
+          test -z "$files"
   build:
-    needs: test
+    needs: [test, format]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
