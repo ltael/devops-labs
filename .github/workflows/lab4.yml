@@ -1,0 +1,76 @@
+name: Lab 4 — CI/CD
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'lab4/**'
+      - '.github/workflows/lab4.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  BUILD_PATH: bin/stats
+defaults:
+  run:
+    working-directory: lab4
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: lab4/go.mod
+          cache: false
+      - run: go test -v ./...
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: lab4/go.mod
+          cache: false
+      - name: Check Go formatting
+        continue-on-error: true
+        run: |
+          files="$(gofmt -l .)"
+          printf '%s\n' "$files"
+          if [ -n "$files" ]; then
+            echo "::warning::Go formatting issues detected; build can continue."
+          fi
+          test -z "$files"
+  build:
+    needs: [test, format]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: lab4/go.mod
+          cache: false
+      - name: Build binary
+        run: |
+          mkdir -p "$(dirname "$BUILD_PATH")"
+          CGO_ENABLED=0 go build -o "$BUILD_PATH" .
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: stats-linux-amd64
+          path: lab4/${{ env.BUILD_PATH }}
+          if-no-files-found: error
+          retention-days: 14
+  deploy:
+    needs: build
+    if: github.ref_name != 'main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download binary
+        uses: actions/download-artifact@v4
+        with:
+          name: stats-linux-amd64
+          path: lab4/bin
+      - name: Run built application
+        run: |
+          chmod +x "$BUILD_PATH"
+          "./$BUILD_PATH" 10 20 30 40
