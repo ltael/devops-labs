@@ -1,0 +1,301 @@
+{
+  "cases": [
+    {
+      "name": "writer_ok",
+      "kind": "writer",
+      "role": {
+        "cluster": [],
+        "indices": [
+          {
+            "names": [
+              "logs"
+            ],
+            "privileges": [
+              "create_doc"
+            ],
+            "allow_restricted_indices": false
+          }
+        ]
+      },
+      "expected": true
+    },
+    {
+      "name": "writer_read",
+      "kind": "writer",
+      "role": {
+        "cluster": [],
+        "indices": [
+          {
+            "names": [
+              "logs"
+            ],
+            "privileges": [
+              "create_doc",
+              "read"
+            ],
+            "allow_restricted_indices": false
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "writer_cluster",
+      "kind": "writer",
+      "role": {
+        "cluster": [
+          "monitor"
+        ],
+        "indices": [
+          {
+            "names": [
+              "logs"
+            ],
+            "privileges": [
+              "create_doc"
+            ],
+            "allow_restricted_indices": false
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "writer_other_stream",
+      "kind": "writer",
+      "role": {
+        "cluster": [],
+        "indices": [
+          {
+            "names": [
+              "other"
+            ],
+            "privileges": [
+              "create_doc"
+            ],
+            "allow_restricted_indices": false
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "writer_wildcard",
+      "kind": "writer",
+      "role": {
+        "cluster": [],
+        "indices": [
+          {
+            "names": [
+              "logs*"
+            ],
+            "privileges": [
+              "create_doc"
+            ],
+            "allow_restricted_indices": false
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "writer_broad_write",
+      "kind": "writer",
+      "role": {
+        "cluster": [],
+        "indices": [
+          {
+            "names": [
+              "logs"
+            ],
+            "privileges": [
+              "write"
+            ],
+            "allow_restricted_indices": false
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "reader_ok",
+      "kind": "reader",
+      "role": {
+        "cluster": [],
+        "indices": [
+          {
+            "names": [
+              "logs*"
+            ],
+            "privileges": [
+              "read"
+            ],
+            "allow_restricted_indices": false
+          }
+        ]
+      },
+      "expected": true
+    },
+    {
+      "name": "reader_write",
+      "kind": "reader",
+      "role": {
+        "cluster": [],
+        "indices": [
+          {
+            "names": [
+              "logs*"
+            ],
+            "privileges": [
+              "read",
+              "write"
+            ],
+            "allow_restricted_indices": false
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "reader_all_indices",
+      "kind": "reader",
+      "role": {
+        "cluster": [],
+        "indices": [
+          {
+            "names": [
+              "*"
+            ],
+            "privileges": [
+              "read"
+            ],
+            "allow_restricted_indices": false
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "reader_cluster",
+      "kind": "reader",
+      "role": {
+        "cluster": [
+          "monitor"
+        ],
+        "indices": [
+          {
+            "names": [
+              "logs*"
+            ],
+            "privileges": [
+              "read"
+            ],
+            "allow_restricted_indices": false
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "reader_second_index",
+      "kind": "reader",
+      "role": {
+        "cluster": [],
+        "indices": [
+          {
+            "names": [
+              "logs*"
+            ],
+            "privileges": [
+              "read"
+            ],
+            "allow_restricted_indices": false
+          },
+          {
+            "names": [
+              "private"
+            ],
+            "privileges": [
+              "read"
+            ],
+            "allow_restricted_indices": false
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "admin_ok",
+      "kind": "admin",
+      "role": {
+        "cluster": [
+          "monitor",
+          "manage"
+        ],
+        "indices": []
+      },
+      "expected": true
+    },
+    {
+      "name": "admin_index_read",
+      "kind": "admin",
+      "role": {
+        "cluster": [
+          "monitor",
+          "manage"
+        ],
+        "indices": [
+          {
+            "names": [
+              "logs*"
+            ],
+            "privileges": [
+              "read"
+            ],
+            "allow_restricted_indices": false
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "admin_all",
+      "kind": "admin",
+      "role": {
+        "cluster": [
+          "all"
+        ],
+        "indices": []
+      },
+      "expected": false
+    },
+    {
+      "name": "admin_impersonate",
+      "kind": "admin",
+      "role": {
+        "cluster": [
+          "monitor",
+          "manage"
+        ],
+        "indices": [],
+        "run_as": [
+          "elastic"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "admin_security",
+      "kind": "admin",
+      "role": {
+        "cluster": [
+          "monitor",
+          "manage",
+          "manage_security"
+        ],
+        "indices": []
+      },
+      "expected": false
+    }
+  ]
+}
