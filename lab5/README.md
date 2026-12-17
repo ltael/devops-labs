@@ -45,6 +45,28 @@ Docker Compose выбран для воспроизводимого развёр
 | admin_security — manage_security | false | false |
 | отсутствующая роль | false | false |
 
+## Скриншоты выполнения
+
+![История запусков](screenshots/01-workflow-runs.webp)
+
+*Рисунок 1 — Успешные запуски GitHub Actions для ветки lab5.*
+
+![Схема пайплайна](screenshots/02-pipeline.webp)
+
+*Рисунок 2 — Последовательность policy-tests → integration.*
+
+![Модульные тесты Rego](screenshots/03-rego-tests.webp)
+
+*Рисунок 3 — Результаты модульного тестирования: PASS 21/21.*
+
+![Развёртывание OPA и Elasticsearch](screenshots/04-deployment.webp)
+
+*Рисунок 4 — Запуск контейнеров, получение 16 ролей из Elasticsearch и обнаружение data stream logs.*
+
+![Интеграционные проверки](screenshots/05-integration-results.webp)
+
+*Рисунок 5 — Решения OPA для всех тестовых ролей, PASS 17/17 и завершение работы учебного стенда.*
+
 ## Запуск
 При наличии Docker Compose и Python 3 (PowerShell):
 ```powershell
@@ -67,7 +89,7 @@ Remove-Item Env:ELASTIC_PASSWORD
 ```powershell
 docker run --rm -v "${PWD}:/work:ro" openpolicyagent/opa:1.4.2 test -v /work/policies /work/tests /work/examples/cases.json
 ```
-Стенд запускается и автоматически проверяется также в [GitHub Actions](https://github.com/ltael/devops-labs/actions). Результаты первого запуска подтверждены журналами ниже.
+Стенд запускается и автоматически проверяется также в [GitHub Actions](https://github.com/ltael/devops-labs/actions). Результаты первого запуска подтверждены журналами и скриншотами выше.
 
 ## Вывод
 
